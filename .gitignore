@@ -33,3 +33,6 @@ wheels/
 .superpowers/
 
 CLAUDE.md
+
+# 実サンプルとの比較テスト (実データを読むので公開しない)
+tests/local/
