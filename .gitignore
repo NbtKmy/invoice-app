@@ -36,3 +36,6 @@ CLAUDE.md
 
 # 実サンプルとの比較テスト (実データを読むので公開しない)
 tests/local/
+
+# Playwright の作業フォルダ (実データのスナップショットを含む)
+.playwright-mcp/
