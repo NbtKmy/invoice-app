@@ -242,7 +242,7 @@ README.md               同僚向け使い方 + 公開手順
 - [ ] **Step 1: `README.md`**: 日本語 + English。内容: 何をするサイトか / 使い方 3 ステップ (同僚向け・専門用語なし) / 「ファイルは外部に送信されません」と確認方法 (ネットワークタブで 0 件) / `POL-UZB-nan` が出たら Excel で手作業で探す / 開発者向け: `npm test`、`uv run python -m http.server 8000` (公開手順は書かない。ユーザーが把握済み)。
 - [ ] **Step 2: 公開前チェック (結果を報告)**:
   - `git ls-files` に `*.xlsx` `*.csv` `*.ipynb` `pyproject.toml` `uv.lock` `src/` `CLAUDE.md` が含まれない。
-  - `git grep -n -i -E "<検索語>"` が 0 件 (実データ・本物のアカウントの混入なし)。`git log -p` でも同様に確認。
+  - 本物のベンダーアカウント・実サンプルの伝票番号・合計額・書名を `git grep` で検索して 0 件 (検索語は手元の `invoice.xlsx` / `result.xlsx` から取り、この文書には書かない)。`git log -p` でも同様に確認。
   - `npm test` 全 PASS。
 - [ ] **Step 3: コミット** (`docs: README`)。push と GitHub Pages の有効化はユーザーが行う。公開 URL で Task 6 の確認項目 1・8 を再実施してもらう。
 
