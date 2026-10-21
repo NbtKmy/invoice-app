@@ -32,6 +32,7 @@ export function parseInvoice(sheetRows) {
   const invoiceNumbers = [];
   let shippingTotal = 0;
   let total = 0;
+  let sawPricedRow = false;
 
   sheetRows.slice(1).forEach((cellsInRow, index) => {
     const rawPrice = cellsInRow[col.price];
@@ -40,8 +41,11 @@ export function parseInvoice(sheetRows) {
     const price = toNumber(rawPrice);
     if (!Number.isFinite(price)) throw new ConversionError('badNumber', { row: index + 2 });
 
-    const invoiceNumber = toInvoiceNumber(cellsInRow[col.invoice]);
-    if (!invoiceNumbers.includes(invoiceNumber)) invoiceNumbers.push(invoiceNumber);
+    sawPricedRow = true;
+    if (!isBlank(cellsInRow[col.invoice])) {
+      const invoiceNumber = toInvoiceNumber(cellsInRow[col.invoice]);
+      if (!invoiceNumbers.includes(invoiceNumber)) invoiceNumbers.push(invoiceNumber);
+    }
 
     const title = String(cellsInRow[col.title] ?? '').replace(/\s{3,}.+/, '').trim();
     total += price;
@@ -52,12 +56,16 @@ export function parseInvoice(sheetRows) {
     }
 
     const rawQuantity = cellsInRow[col.quantity];
-    const quantity = isBlank(rawQuantity) || !Number.isFinite(toNumber(rawQuantity)) ? null : toNumber(rawQuantity);
+    if (!isBlank(rawQuantity) && !Number.isFinite(toNumber(rawQuantity))) {
+      throw new ConversionError('badQuantity', { row: index + 2 });
+    }
+    const quantity = isBlank(rawQuantity) ? null : toNumber(rawQuantity);
     const po = isBlank(cellsInRow[col.po]) ? '' : String(cellsInRow[col.po]).trim();
     items.push({ po, title, quantity, price });
   });
 
-  if (invoiceNumbers.length === 0) throw new ConversionError('noPricedRows');
+  if (!sawPricedRow) throw new ConversionError('noPricedRows');
+  if (invoiceNumbers.length === 0) throw new ConversionError('missingInvoiceNumber');
 
   const warnings = invoiceNumbers.length > 1 ? [{ type: 'multipleInvoiceNumbers', values: invoiceNumbers }] : [];
   return { invoiceNumber: invoiceNumbers[0], items, shippingTotal, total, warnings };

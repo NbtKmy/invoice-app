@@ -23,6 +23,7 @@ const store = openStore();
 const state = {
   lang: detectLang(navigator.language, store.get(KEY_LANG)),
   outcome: null, // { kind: 'ok', result, bytes } | { kind: 'error', error }
+  generation: 0, // 入力が変わるたびに増やす。変換中に入力が変わったら、遅れて届いた結果は捨てる
 };
 
 const inputs = { file: $('file'), date: $('date'), fundCode: $('fund'), vendorAccount: $('vendor') };
@@ -81,7 +82,7 @@ function render() {
   const missing = missingFields();
   $('convert').disabled = missing.length > 0;
   const list = new Intl.ListFormat(state.lang, { type: 'conjunction' });
-  $('hint').textContent = missing.length === 0 ? '' : t(state.lang, 'error.missingInput', {
+  $('hint').textContent = missing.length === 0 ? '' : t(state.lang, 'hint.missing', {
     field: list.format(missing.map((key) => t(state.lang, `field.${key}`))),
   });
 
@@ -92,6 +93,7 @@ function render() {
 }
 
 function inputsChanged() {
+  state.generation += 1;
   state.outcome = null; // 古い結果の DL ボタンを残さない
   render();
 }
@@ -104,27 +106,47 @@ function download(bytes) {
   document.body.append(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(url);
+  // Safari / Firefox は click の直後に URL を無効にするとダウンロードに失敗することがある
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+async function readFileBytes(file) {
+  try {
+    return new Uint8Array(await file.arrayBuffer());
+  } catch {
+    // 選択後にファイルが書き換えられた場合など (Chrome: NotReadableError)
+    throw new ConversionError('unreadableFile');
+  }
 }
 
 async function convert() {
+  const generation = state.generation;
+  const file = inputs.file.files[0];
+  const opts = {
+    date: inputs.date.value,
+    fundCode: inputs.fundCode.value,
+    vendorAccount: inputs.vendorAccount.value,
+  };
+  let outcome;
   try {
-    const bytes = new Uint8Array(await inputs.file.files[0].arrayBuffer());
-    const result = convertInvoice(readFirstSheet(bytes), {
-      date: inputs.date.value,
-      fundCode: inputs.fundCode.value,
-      vendorAccount: inputs.vendorAccount.value,
-    });
-    state.outcome = { kind: 'ok', result, bytes: writeWorkbook(result.rows) };
+    const result = convertInvoice(readFirstSheet(await readFileBytes(file)), opts);
+    outcome = { kind: 'ok', result, bytes: writeWorkbook(result.rows) };
   } catch (error) {
-    state.outcome = { kind: 'error', error };
+    outcome = { kind: 'error', error };
   }
+  if (generation !== state.generation) return; // 変換中に入力が変わった: 古い結果は出さない
+  state.outcome = outcome;
   render();
 }
 
 inputs.fundCode.value = store.get(KEY_FUND) ?? '';
 inputs.vendorAccount.value = store.get(KEY_VENDOR) ?? '';
 
+// 同じファイルを (Excel で直してから) 選び直しても change が発火するように、選択のたびに空に戻す
+inputs.file.addEventListener('click', () => {
+  inputs.file.value = '';
+  inputsChanged();
+});
 inputs.file.addEventListener('change', inputsChanged);
 inputs.date.addEventListener('input', inputsChanged);
 inputs.fundCode.addEventListener('input', () => {

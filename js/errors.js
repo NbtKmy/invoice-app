@@ -5,6 +5,9 @@ export const ERROR_CODES = [
   'badNumber',
   'badDate',
   'missingInput',
+  'errorCell',
+  'missingInvoiceNumber',
+  'badQuantity',
 ];
 
 export class ConversionError extends Error {

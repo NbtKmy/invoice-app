@@ -12,6 +12,10 @@ export function readFirstSheet(bytes) {
   }
   const sheet = workbook.Sheets[workbook.SheetNames[0]];
   if (!sheet) throw new ConversionError('unreadableFile');
+  // #N/A などのエラーセルは空欄として読まれ、その行が黙って捨てられてしまう。必ず止める。
+  for (const [address, cell] of Object.entries(sheet)) {
+    if (!address.startsWith('!') && cell.t === 'e') throw new ConversionError('errorCell', { cell: address });
+  }
   return lib().utils.sheet_to_json(sheet, { header: 1, defval: null, raw: true });
 }
 

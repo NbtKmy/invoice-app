@@ -100,7 +100,34 @@ test('数字でない価格は行番号つきエラー', () => {
   );
 });
 
-test('数量が数字でなければ null', () => {
+test('数量が空なら null', () => {
   const parsed = parseInvoice(sheet(row(5001, '2026-1', 'Alpha', '', 1000)));
   assert.equal(parsed.items[0].quantity, null);
+});
+
+test('数量が数字でない本の行はエラー (行番号つき)', () => {
+  assert.throws(
+    () => parseInvoice(sheet(
+      row(5001, '2026-1', 'Alpha', 1, 1000),
+      row(5001, '2026-2', 'Beta', 'two', 2000),
+    )),
+    (e) => e instanceof ConversionError && e.code === 'badQuantity' && e.params.row === 3,
+  );
+});
+
+test('先頭行の伝票番号が空でも、次の行の番号を使い警告しない', () => {
+  const parsed = parseInvoice(sheet(
+    row(null, '2026-1', 'Alpha', 1, 1000),
+    row(5001, '2026-2', 'Beta', 1, 2000),
+    row('', '2026-3', 'Gamma', 1, 500),
+  ));
+  assert.equal(parsed.invoiceNumber, 5001);
+  assert.deepEqual(parsed.warnings, []);
+});
+
+test('伝票番号がどの行にも無いと missingInvoiceNumber', () => {
+  assert.throws(
+    () => parseInvoice(sheet(row(null, '2026-1', 'Alpha', 1, 1000), row('', '2026-2', 'Beta', 1, 2000))),
+    (e) => e instanceof ConversionError && e.code === 'missingInvoiceNumber',
+  );
 });

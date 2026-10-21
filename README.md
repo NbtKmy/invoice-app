@@ -4,7 +4,7 @@
 
 ## 使い方
 
-1. インボイスの Excel ファイル (.xlsx) を選ぶ (またはページにドロップする)。
+1. インボイスの Excel ファイル (.xlsx) を選ぶ (または点線の枠にドロップする)。
 2. 請求日、ファンドコード、ベンダーアカウントを入力する。ファンドコードとベンダーアカウントは、このブラウザに記憶されます (次回から入力不要)。
 3. 「変換する」を押し、「result.xlsx をダウンロード」を押す。
 
@@ -18,7 +18,7 @@
 
 ## For colleagues (English)
 
-1. Choose the invoice Excel file (.xlsx) or drop it on the page.
+1. Choose the invoice Excel file (.xlsx) or drop it on the dashed box.
 2. Enter the invoice date, the fund code and the vendor account. The fund code and vendor account are remembered in this browser.
 3. Press "Convert", then "Download result.xlsx".
 

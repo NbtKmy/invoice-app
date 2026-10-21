@@ -39,3 +39,16 @@ test('テキストファイルはクラッシュせず missingColumn になる',
     (e) => e instanceof ConversionError && e.code === 'missingColumn',
   );
 });
+
+test('価格などにエクセルのエラーセル (#N/A) があると errorCell (セル番地つき)', () => {
+  const XLSX = globalThis.XLSX;
+  const ws = XLSX.utils.aoa_to_sheet([['伝票番号', '価格'], [5001, 1000], [5001, 0]]);
+  ws.B3 = { t: 'e', v: 0x2a, w: '#N/A' };
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+  const bytes = new Uint8Array(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }));
+  assert.throws(
+    () => readFirstSheet(bytes),
+    (e) => e instanceof ConversionError && e.code === 'errorCell' && e.params.cell === 'B3',
+  );
+});
