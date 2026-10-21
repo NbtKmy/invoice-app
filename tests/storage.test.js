@@ -24,3 +24,21 @@ test('localStorage 自体が無くても動く', () => {
   assert.doesNotThrow(() => store.set('a', '1'));
   assert.equal(store.get('a'), null);
 });
+
+test('remove で保存した値が消える', () => {
+  const map = new Map();
+  const store = createStore({
+    getItem: (k) => map.get(k) ?? null,
+    setItem: (k, v) => map.set(k, v),
+    removeItem: (k) => map.delete(k),
+  });
+  store.set('a', '1');
+  store.remove('a');
+  assert.equal(store.get('a'), null);
+});
+
+test('remove も localStorage が例外を投げたり無かったりしても動く', () => {
+  const blocked = createStore({ removeItem: () => { throw new Error('blocked'); } });
+  assert.doesNotThrow(() => blocked.remove('a'));
+  assert.doesNotThrow(() => createStore(undefined).remove('a'));
+});

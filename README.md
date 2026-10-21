@@ -5,7 +5,7 @@
 ## 使い方
 
 1. インボイスの Excel ファイル (.xlsx) を選ぶ (または点線の枠にドロップする)。
-2. 請求日、ファンドコード、ベンダーアカウントを入力する。ファンドコードとベンダーアカウントは、このブラウザに記憶されます (次回から入力不要)。
+2. 請求日、ファンドコード、ベンダーアカウントを入力する。ファンドコードとベンダーアカウントは、このブラウザに記憶されます (次回から入力不要)。共有のパソコンでは、使い終わったら「保存した入力を消す」を押してください。
 3. 「変換する」を押し、「result.xlsx をダウンロード」を押す。
 
 ページに「注文番号がない本」の一覧が出たら、ダウンロードした Excel で `POL-UZB-nan` となっている行を探し、正しい注文番号 (スタンディングオーダー等) を手で入力してください。
@@ -19,7 +19,7 @@
 ## For colleagues (English)
 
 1. Choose the invoice Excel file (.xlsx) or drop it on the dashed box.
-2. Enter the invoice date, the fund code and the vendor account. The fund code and vendor account are remembered in this browser.
+2. Enter the invoice date, the fund code and the vendor account. The fund code and vendor account are remembered in this browser. On a shared computer, press "Clear saved entries" when you are done.
 3. Press "Convert", then "Download result.xlsx".
 
 If the page lists books without an order number, find the rows showing `POL-UZB-nan` in the downloaded Excel and type in the correct order numbers by hand.

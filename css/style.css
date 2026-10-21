@@ -156,3 +156,5 @@ button.primary:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .notice { margin: 0 0 1rem; }
 .notice:empty { display: none; }
+
+.saved { margin: 1.5rem 0 0; }

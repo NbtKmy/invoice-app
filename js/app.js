@@ -158,6 +158,15 @@ inputs.vendorAccount.addEventListener('input', () => {
   inputsChanged();
 });
 
+// 共有 PC などで、保存したファンドコードとベンダーアカウントを消す
+$('forget').addEventListener('click', () => {
+  store.remove(KEY_FUND);
+  store.remove(KEY_VENDOR);
+  inputs.fundCode.value = '';
+  inputs.vendorAccount.value = '';
+  inputsChanged();
+});
+
 $('form').addEventListener('submit', (event) => {
   event.preventDefault();
   if (missingFields().length === 0) convert();

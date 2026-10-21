@@ -16,5 +16,12 @@ export function createStore(storage) {
         // 記憶できないだけ。動作には影響しない。
       }
     },
+    remove(key) {
+      try {
+        storage?.removeItem(key);
+      } catch {
+        // 消せなくても動作には影響しない。
+      }
+    },
   };
 }
