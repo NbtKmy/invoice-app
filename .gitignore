@@ -1,0 +1,35 @@
+# 実データ (公開リポジトリに載せない)
+*.xlsx
+*.csv
+
+# 元のPython/uv環境 (Webアプリには不要)
+*.ipynb
+.ipynb_checkpoints/
+pyproject.toml
+uv.lock
+.python-version
+src/
+.venv/
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+.VolumeIcon.icns
+.DocumentRevisions-V100
+.TemporaryItems
+
+# brainstorming の一時ファイル
+.superpowers/
+
+CLAUDE.md
