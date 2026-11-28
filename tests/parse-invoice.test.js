@@ -131,3 +131,43 @@ test('伝票番号がどの行にも無いと missingInvoiceNumber', () => {
     (e) => e instanceof ConversionError && e.code === 'missingInvoiceNumber',
   );
 });
+
+test('送料等の名前は大小文字を問わず、Bank clearance も含む', () => {
+  const parsed = parseInvoice(sheet(
+    row(5001, '2026-1', 'Alpha', 1, 1000),
+    row(5001, null, 'tax and duties', null, 200),
+    row(5001, null, 'Bank Clearance', null, 30),
+    row(5001, null, ' BANK CHARGES ', null, 5),
+  ));
+  assert.equal(parsed.items.length, 1);
+  assert.equal(parsed.shippingTotal, 235);
+});
+
+test('年行の年を数字だけの番号に補う。年行が変われば更新', () => {
+  const parsed = parseInvoice(sheet(
+    row(5001, '2025-', null, null, null),
+    row(5001, '11', 'A', 1, 100),
+    row(5001, 12, 'B', 1, 100), // xlsx の数値セル
+    row(5001, '2026-', null, null, null),
+    row(5001, '13', 'C', 1, 100),
+    row(5001, '2024-99', 'D', 1, 100), // 完全形はそのまま
+  ));
+  assert.deepEqual(parsed.items.map((i) => [i.po, i.yearFill]), [
+    ['2025-11', 'filled'], ['2025-12', 'filled'], ['2026-13', 'filled'], ['2024-99', null],
+  ]);
+});
+
+test('年行より前の数字だけ番号は補わず unknown', () => {
+  const parsed = parseInvoice(sheet(row(5001, '11', 'A', 1, 100)));
+  assert.deepEqual([parsed.items[0].po, parsed.items[0].yearFill], ['11', 'unknown']);
+});
+
+test('価格入りの年行は年を拾い、本としては注文番号なし', () => {
+  const parsed = parseInvoice(sheet(row(5001, '2026-', 'A', 1, 100), row(5001, '13', 'B', 1, 100)));
+  assert.deepEqual(parsed.items.map((i) => i.po), ['', '2026-13']);
+});
+
+test('全角数字の年行・注文番号も半角にして補う', () => {
+  const parsed = parseInvoice(sheet(row(5001, '２０２６－', null, null, null), row(5001, '１３', 'A', 1, 100)));
+  assert.deepEqual([parsed.items[0].po, parsed.items[0].yearFill], ['2026-13', 'filled']);
+});

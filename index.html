@@ -21,7 +21,7 @@
       <div class="field">
         <label for="file" data-i18n="file"></label>
         <div id="dropzone" class="dropzone">
-          <input id="file" type="file" accept=".xlsx">
+          <input id="file" type="file" accept=".xlsx,.csv">
           <p class="dropzone-hint" data-i18n="fileHint"></p>
           <p id="file-name" class="dropzone-name"></p>
         </div>
@@ -53,6 +53,10 @@
       <div id="warnings-box" class="warnings" hidden>
         <p id="warnings-header"></p>
         <ul id="warnings"></ul>
+      </div>
+      <div id="year-box" class="warnings" hidden>
+        <p id="year-header"></p>
+        <ul id="year-list"></ul>
       </div>
       <p id="notices" class="notice"></p>
       <button id="download" type="button" class="primary" data-i18n="download"></button>

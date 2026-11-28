@@ -12,11 +12,15 @@ export function convertInvoice(sheetRows, opts) {
   }
 
   const parsed = parseInvoice(sheetRows);
-  const { rows, missingPo } = buildOutputRows(parsed, trimmed);
+  const { rows, missingPo, yearFilled } = buildOutputRows(parsed, trimmed);
 
   return {
     rows,
     summary: { bookCount: parsed.items.length, total: parsed.total, shipment: parsed.shippingTotal },
-    warnings: [...parsed.warnings, ...missingPo.map((m) => ({ type: 'missingPo', ...m }))],
+    warnings: [
+      ...parsed.warnings,
+      ...missingPo.map((m) => ({ type: 'missingPo', ...m })),
+      ...yearFilled.map((y) => ({ type: 'yearFilled', ...y })),
+    ],
   };
 }

@@ -47,3 +47,8 @@ test('解析の警告を引き継ぐ', () => {
   const { warnings } = convertInvoice(rows, opts);
   assert.deepEqual(warnings[0], { type: 'multipleInvoiceNumbers', values: [5001, 5002] });
 });
+
+test('年補完は警告に出る', () => {
+  const result = convertInvoice(sheet([5001, '2026-', null, null, null], [5001, '13', 'A', 1, 100]), opts);
+  assert.deepEqual(result.warnings, [{ type: 'yearFilled', lineNumber: 1, po: 'POL-UZB-2026-13', title: 'A', known: true }]);
+});

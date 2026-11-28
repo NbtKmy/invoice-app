@@ -1,6 +1,7 @@
 # 実データ (公開リポジトリに載せない)
 *.xlsx
 *.csv
+*.xls
 
 # 元のPython/uv環境 (Webアプリには不要)
 *.ipynb

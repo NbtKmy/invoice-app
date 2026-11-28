@@ -8,7 +8,12 @@ const COLUMNS = {
   price: '価格',
 };
 
-const SHIPMENT_NAMES = new Set(['Postage/Packing', 'Tax and Duties', 'Bank charges']);
+// 書店の表記は揺れる (Tax and Duties / tax and duties、Bank charges / Bank clearance)。小文字で比べる
+const SHIPMENT_NAMES = new Set(['postage/packing', 'tax and duties', 'bank charges', 'bank clearance']);
+
+// 「2026-」だけの行 = 以降の注文番号の年。書店は繰り返しの年を省略して数字だけ書く
+const YEAR_ROW = /^(\d{4})-$/;
+const DIGITS_ONLY = /^\d+$/;
 
 const isBlank = (value) => value === null || value === undefined || String(value).trim() === '';
 
@@ -33,8 +38,18 @@ export function parseInvoice(sheetRows) {
   let shippingTotal = 0;
   let total = 0;
   let sawPricedRow = false;
+  let year = null;
 
   sheetRows.slice(1).forEach((cellsInRow, index) => {
+    // 年行は価格が空なので、価格で捨てる前に年を拾う
+    // NFKC: 全角の「２０２６－」「３４５」も半角にしてから判定する (しないと年を補えず黙って素通りする)
+    let po = isBlank(cellsInRow[col.po]) ? '' : String(cellsInRow[col.po]).normalize('NFKC').trim();
+    const yearMatch = YEAR_ROW.exec(po);
+    if (yearMatch) {
+      year = yearMatch[1];
+      po = '';
+    }
+
     const rawPrice = cellsInRow[col.price];
     if (isBlank(rawPrice)) return;
 
@@ -50,7 +65,7 @@ export function parseInvoice(sheetRows) {
     const title = String(cellsInRow[col.title] ?? '').replace(/\s{3,}.+/, '').trim();
     total += price;
 
-    if (SHIPMENT_NAMES.has(title)) {
+    if (SHIPMENT_NAMES.has(title.toLowerCase())) {
       shippingTotal += price;
       return;
     }
@@ -60,8 +75,12 @@ export function parseInvoice(sheetRows) {
       throw new ConversionError('badQuantity', { row: index + 2 });
     }
     const quantity = isBlank(rawQuantity) ? null : toNumber(rawQuantity);
-    const po = isBlank(cellsInRow[col.po]) ? '' : String(cellsInRow[col.po]).trim();
-    items.push({ po, title, quantity, price });
+    let yearFill = null;
+    if (DIGITS_ONLY.test(po)) {
+      yearFill = year ? 'filled' : 'unknown'; // 年が分からなければ推測で付けない
+      if (year) po = `${year}-${po}`;
+    }
+    items.push({ po, title, quantity, price, yearFill });
   });
 
   if (!sawPricedRow) throw new ConversionError('noPricedRows');

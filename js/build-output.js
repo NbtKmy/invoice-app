@@ -42,6 +42,7 @@ export function buildOutputRows(parsed, { date, fundCode, vendorAccount }) {
 
   const rows = [[...INVOICE_HEADER], invoiceRow, [...LINE_HEADER]];
   const missingPo = [];
+  const yearFilled = []; // 年を補った (または年が分からなかった) 行。過去年の注文が混じっていないか人が確かめる
 
   parsed.items.forEach((item, index) => {
     const lineNumber = index + 1;
@@ -49,6 +50,9 @@ export function buildOutputRows(parsed, { date, fundCode, vendorAccount }) {
     if (!hasPo) missingPo.push({ lineNumber, title: item.title });
 
     const po = !hasPo ? 'POL-UZB-nan' : item.po.includes('UZH50') ? item.po : `POL-UZB-${item.po}`;
+    if (item.yearFill === 'filled' || item.yearFill === 'unknown') {
+      yearFilled.push({ lineNumber, po, title: item.title, known: item.yearFill === 'filled' });
+    }
     const row = emptyRow();
     Object.assign(row, {
       0: 'IL', 1: 'REGULAR', 2: lineNumber, 3: po, 7: item.title, 8: item.price, 10: item.quantity,
@@ -63,5 +67,5 @@ export function buildOutputRows(parsed, { date, fundCode, vendorAccount }) {
   });
   rows.push(shipmentRow);
 
-  return { rows, missingPo };
+  return { rows, missingPo, yearFilled };
 }

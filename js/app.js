@@ -65,6 +65,17 @@ function renderResult(result) {
     return li;
   }));
 
+  // 年を補った注文番号: 過去の年の注文が混じっていないか人が確かめる
+  const yearFilled = result.warnings.filter((w) => w.type === 'yearFilled');
+  $('year-box').hidden = yearFilled.length === 0;
+  $('year-header').textContent = t(state.lang, 'result.yearFilledHeader', { n: yearFilled.length });
+  $('year-list').replaceChildren(...yearFilled.map((w) => {
+    const li = document.createElement('li');
+    const key = w.known ? 'result.yearFilledItem' : 'result.yearUnknownItem';
+    li.textContent = t(state.lang, key, { line: w.lineNumber, po: w.po, title: w.title });
+    return li;
+  }));
+
   const multiple = result.warnings.find((w) => w.type === 'multipleInvoiceNumbers');
   $('notices').textContent = multiple
     ? t(state.lang, 'warn.multipleInvoiceNumbers', { values: multiple.values.join(', ') })

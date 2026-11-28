@@ -87,3 +87,15 @@ test('注文番号なしの一覧を返す', () => {
   const { missingPo } = buildOutputRows(parsed, opts);
   assert.deepEqual(missingPo, [{ lineNumber: 3, title: 'Gamma' }]);
 });
+
+test('年を補った行・年不明の行の一覧を返す', () => {
+  const p = { ...parsed, items: [
+    { po: '2026-13', title: 'A', quantity: 1, price: 100, yearFill: 'filled' },
+    { po: '14', title: 'B', quantity: 1, price: 100, yearFill: 'unknown' },
+    { po: '2024-99', title: 'C', quantity: 1, price: 100, yearFill: null },
+  ] };
+  assert.deepEqual(buildOutputRows(p, opts).yearFilled, [
+    { lineNumber: 1, po: 'POL-UZB-2026-13', title: 'A', known: true },
+    { lineNumber: 2, po: 'POL-UZB-14', title: 'B', known: false },
+  ]);
+});
