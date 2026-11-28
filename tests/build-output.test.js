@@ -17,8 +17,11 @@ const parsed = {
 };
 const opts = { date: '2026-09-18', fundCode: 'FUND-1', vendorAccount: 'ACC-1' };
 
-test('formatDate は dd/mm/yyyy にする', () => {
-  assert.equal(formatDate('2026-09-18'), '18/09/2026');
+// 期待値はコードと別の方法で求める: 1900-01-01 = 1 (Excel の 1900 年うるう年バグ込みで 1900-03-01 以降は +1)
+const EXPECTED_SERIAL = Math.round((Date.UTC(2026, 8, 18) - Date.UTC(1900, 0, 1)) / 86400000) + 2;
+
+test('formatDate は m/d/yyyy 書式の Excel 日付セルにする (提供元テンプレートに合わせる)', () => {
+  assert.deepEqual(formatDate('2026-09-18'), { t: 'n', v: EXPECTED_SERIAL, z: 'm/d/yyyy;@' });
 });
 
 test('formatDate は実在しない日付と空文字を拒否する', () => {
@@ -48,7 +51,7 @@ test('固定ヘッダ行 2 つ', () => {
 test('請求書行', () => {
   const { rows } = buildOutputRows(parsed, opts);
   assert.deepEqual(rows[1], cells({
-    0: 'INV', 1: 5001, 2: '18/09/2026', 3: 4730, 4: 'JPY', 5: 'ACC-1', 6: 'ACCOUNTINGDEPARTMENT',
+    0: 'INV', 1: 5001, 2: { t: 'n', v: EXPECTED_SERIAL, z: 'm/d/yyyy;@' }, 3: 4730, 4: 'JPY', 5: 'ACC-1', 6: 'ACCOUNTINGDEPARTMENT',
     8: 'False', 9: 1230, 15: 'False', 16: 'False', 17: 'False', 18: 'Paid', 23: 'False', 24: 'False', 25: 'JPY',
   }));
 });

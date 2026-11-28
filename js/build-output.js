@@ -20,13 +20,20 @@ const FUND_COLUMN = 21;
 
 const emptyRow = () => Array(WIDTH).fill(null);
 
+const DAY_MS = 86400000;
+const EXCEL_EPOCH = Date.UTC(1899, 11, 30); // Excel 日付シリアル 0 の日 (1900 年うるう年バグ込み)
+
+// 提供元 (Alma) のテンプレートと同じく、請求日は m/d/yyyy 書式の Excel 日付セルにする。
+// 文字列にしないので、読む側のロケール (dd/mm か mm/dd か) で日と月が入れ替わらない。
+// シリアル値は UTC で自前計算する (JS の Date を SheetJS に渡すと実行環境のタイムゾーンで 1 日ずれうる)。
 export function formatDate(iso) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso ?? '');
   if (match) {
-    const [, y, m, d] = match;
-    const date = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d)));
-    if (date.getUTCFullYear() === Number(y) && date.getUTCMonth() === Number(m) - 1 && date.getUTCDate() === Number(d)) {
-      return `${d}/${m}/${y}`;
+    const [y, m, d] = match.slice(1).map(Number);
+    const time = Date.UTC(y, m - 1, d);
+    const date = new Date(time);
+    if (date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d) {
+      return { t: 'n', v: (time - EXCEL_EPOCH) / DAY_MS, z: 'm/d/yyyy;@' };
     }
   }
   throw new ConversionError('badDate');

@@ -15,6 +15,17 @@ test('書いて読むと元の値に戻る', () => {
   assert.deepEqual(out[1].slice(0, 6), ['INV', 5001, '18/09/2026', 4730.5, null, 'False']);
 });
 
+test('請求日セルは m/d/yyyy の日付として書かれる (タイムゾーンでずれない)', () => {
+  const rows = convertInvoice(
+    [['伝票番号', 'オーダー№', '商品名', '数量', '価格'], [5001, '2026-100', 'Alpha', 1, 1000]],
+    { date: '2026-09-18', fundCode: 'F', vendorAccount: 'A' },
+  ).rows;
+  const cell = globalThis.XLSX.read(writeWorkbook(rows), { type: 'array', cellNF: true }).Sheets.Sheet1.C2;
+  assert.equal(cell.t, 'n');
+  assert.match(cell.z, /^m\/d\/yyyy/);
+  assert.equal(cell.w, '9/18/2026');
+});
+
 test('シート名は Sheet1', () => {
   const wb = globalThis.XLSX.read(writeWorkbook([['a']]), { type: 'array' });
   assert.equal(wb.SheetNames[0], 'Sheet1');
